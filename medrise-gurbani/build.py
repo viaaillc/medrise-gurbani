@@ -438,6 +438,7 @@ def shell(title, desc, canonical_path, body, og_image, jsonld, extra_head="", og
 {"" if "noindex" in extra_head else share_band(canonical, title, og_type, lang)}
 </div></main>
 {site_footer()}
+{'' if 'noindex' in extra_head or canonical_path.startswith('aukhi-ghari') else BGM_HTML}
 </body>
 </html>"""
 
@@ -453,16 +454,22 @@ ORG_LD = {
 
 # ----------------------------------------------------------------------------- pages
 BGM_HTML = """<div class="bgm" id="bgm" hidden>
-  <div class="bgm-frame"><iframe id="bgm-yt" title="Aukhi Ghari Na Dekhan Dei — MedRise Gurbani" allow="autoplay; encrypted-media" loading="lazy" src="https://www.youtube-nocookie.com/embed/tJR-nK06O-E?autoplay=1&mute=1&loop=1&playlist=tJR-nK06O-E&controls=0&playsinline=1&enablejsapi=1&rel=0"></iframe></div>
+  <div class="bgm-frame"><iframe id="bgm-yt" title="Aukhi Ghari Na Dekhan Dei — MedRise Gurbani" allow="autoplay; encrypted-media"></iframe></div>
   <div class="bgm-bar"><span>Aukhi Ghari Na Dekhan Dei</span><button type="button" id="bgm-snd">Sound on</button><button type="button" class="x" id="bgm-x" aria-label="Close player">&times;</button></div>
 </div>
 <script>(function(){var b=document.getElementById('bgm'),f=document.getElementById('bgm-yt'),s=document.getElementById('bgm-snd'),x=document.getElementById('bgm-x');if(!b||!f)return;
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){b.remove();return}
+var K='mrbgm',st={};try{st=JSON.parse(sessionStorage.getItem(K)||'{}')}catch(e){}
+if(st.x){b.remove();return}
+var t0=Date.now(),base=+st.t||0;
+f.src='https://www.youtube-nocookie.com/embed/tJR-nK06O-E?autoplay=1&mute=1&loop=1&playlist=tJR-nK06O-E&controls=0&playsinline=1&enablejsapi=1&rel=0&start='+Math.floor(base);
+function save(x){try{sessionStorage.setItem(K,JSON.stringify({t:base+(Date.now()-t0)/1000,x:x?1:0}))}catch(e){}}
+addEventListener('pagehide',function(){save(0)});
 b.hidden=false;var on=false,armed=true;
 function cmd(fn){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*')}catch(e){}}
 function sound(v){on=v;cmd(v?'unMute':'mute');if(v)cmd('playVideo');s.textContent=v?'Mute':'Sound on'}
 s.addEventListener('click',function(e){e.stopPropagation();armed=false;sound(!on)});
-x.addEventListener('click',function(e){e.stopPropagation();armed=false;cmd('stopVideo');b.remove()});
+x.addEventListener('click',function(e){e.stopPropagation();armed=false;cmd('stopVideo');save(1);b.remove()});
 function first(e){if(!armed||b.contains(e.target))return;armed=false;sound(true)}
 ['pointerdown','keydown','touchend'].forEach(function(n){document.addEventListener(n,first,{once:true,passive:true})});
 document.addEventListener('visibilitychange',function(){cmd(document.hidden?'pauseVideo':'playVideo')});
@@ -519,7 +526,7 @@ def home():
     <p class="lib-more"><a href="about.html">About MedRise Gurbani</a> · <a href="epk.html">Press kit</a> · <a href="{HUB_SLUG}.html">Every shabad on every app</a></p></div>
   </div>
 </section>
-{BGM_HTML}"""
+"""
     jsonld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{BASE}/#website", "url": BASE + "/", "name": "MedRise Gurbani",
          "description": SITE["description"], "inLanguage": ["en", "pa"], "publisher": {"@id": f"{BASE}/#artist"}},
