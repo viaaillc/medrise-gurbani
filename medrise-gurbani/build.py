@@ -520,6 +520,10 @@ def home():
 </section>
 
 <section class="section">
+  <div class="section-head"><div><div class="eyebrow">Find a shabad</div><h2>By what you are going through</h2><p>Protection, debt, exams, anger, worry, courage, meditation. <a href="shabads-by-need.html">See every need</a> · <a href="sikh-student-organizations.html">Sikh student organizations</a></p></div></div>
+</section>
+
+<section class="section">
   <div class="info" style="border:0;padding-block:0">
     <div><h2>Why MedRise Gurbani</h2><p>MedRise Gurbani was created so that anyone — whether they grew up with kirtan or are hearing it for the first time — can understand what they are singing. Every shabad is chosen for a real-life need and presented with its meaning, so the Guru's words can be carried into an exam room, a hospital shift, a new city, or a hard conversation.</p></div>
     <div><h2>How to use these pages</h2><p>Read the Gurmukhi if you can; if not, sing from the transliteration. Read the meaning once before you listen, then let the shabad play. The highlighted line on each page is the <em>rahao</em> or central line — the one to hold onto through the day.</p>
@@ -548,6 +552,8 @@ def shabad_page(i, s):
     art = img_src(s["image_slug"], 1200, s.get("image_remote"))
     full = ROOT / "images" / "full" / f"{s['image_slug']}.jpg"
     dl = f'<a class="art-dl" href="images/full/{s["image_slug"]}.jpg" download>Download cover art · 3000 × 3000</a>' if full.exists() else ""
+    if (ROOT / "images" / "share" / f"{s['slug']}.jpg").exists():
+        dl += f'<a class="art-dl" href="images/share/{s["slug"]}.jpg" download>Download share card · 1080 × 1350</a>'
 
     source_items = [f"<li><b>{esc(src['granth'])}</b></li>"]
     if src.get("ang"): source_items.append(f"<li>Ang {src['ang']}</li>")
@@ -914,6 +920,135 @@ def not_found():
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#012244"/><g fill="none" stroke="#C9953A" stroke-width="1.8"><path d="M24 40c-8-4-13-11-13-19 5 1 9 4 13 9 4-5 8-8 13-9 0 8-5 15-13 19z"/><path d="M24 30c-2-8-1-16 0-22 1 6 2 14 0 22z"/></g></svg>'
 
 # ----------------------------------------------------------------------------- build
+# ---- Pages added 2026-11-28: shabads by need, Sikh student organizations ------------------------------------------
+NEEDS = [
+    ("protection", "Protection and new beginnings", "A shabad for protection, hard times and new beginnings",
+     "People look for a shabad when the ground is uncertain: a new city, a new role, a hospital waiting room, a stretch of life that will not ease. These recordings carry the Guru's promise of protection, sung gently, with the Gurmukhi, a transliteration and the meaning in plain English.",
+     ["so-satgur-pyara-mere-naal-hai", "aukhi-ghari-na-dekhan-dei", "mere-ram-rai-tu-santa-ka-sant-tere"]),
+    ("debt-and-money-worries", "Debt and money worries", "A shabad for debt, bills and money worries",
+     "Money worry follows people into the night. This shabad speaks of the Guru's Word as a treasury that is never emptied, and is sung so you can follow every line.",
+     ["karaj-utarya-satguru-kar-aahar-aap", "nanak-chinta-mat-karo"]),
+    ("exams-and-studying", "Exams and studying", "A shabad before an exam or a night of studying",
+     "Before an exam, a test or any effort you cannot carry alone, many people sing a shabad of gratitude and steadiness. This one is Guru Gobind Singh Ji's own words of thanks.",
+     ["inhi-ki-kirpa-ke-saje-hum-hain", "ajai-alai"]),
+    ("anger-and-arguments", "Anger and arguments", "A shabad for arguments, ego and protecting your peace",
+     "When someone is pulling you into a fight you cannot win, at work, at home or online, this shabad from Asa Di Vaar gives Guru Nanak's short counsel.",
+     ["moorkhe-naal-na-lujiye"]),
+    ("worry-and-anxious-thoughts", "Worry and restless thoughts", "A shabad for worry and a mind that will not settle",
+     "For the night when worry about work, money or what comes next will not let you rest. These shabads are devotional: they are not medical care, and anyone with persistent anxiety should speak to a doctor.",
+     ["nanak-chinta-mat-karo", "waheguru-naam-simran", "mere-ram-rai-tu-santa-ka-sant-tere"]),
+    ("courage", "Courage and fearlessness", "A shabad for courage before a hard conversation or decision",
+     "Sing this when you need to stand firm: before a difficult conversation, an exam, a shift, or a decision you cannot walk away from.",
+     ["ajai-alai", "so-satgur-pyara-mere-naal-hai"]),
+    ("meditation-and-stillness", "Meditation and stillness", "A shabad for daily meditation and a quiet mind",
+     "For when you want nothing to study and nothing to parse: Waheguru, repeated, until the mind settles. A one-hour Naam Simran for meditation, sleep or a quiet room.",
+     ["waheguru-naam-simran", "jo-prabh-ko-milbo-chahe-khoj-shabad-mein-leh"]),
+]
+_BY = {s["slug"]: s for s in SHABADS}
+
+
+def _shabad_cards(slugs):
+    out = []
+    for sl in slugs:
+        s = _BY.get(sl)
+        if not s:
+            continue
+        meta = s["source"]["granth"] + (f" · Ang {s['source']['ang']}" if s["source"].get("ang") else "")
+        out.append(f"""<a class="card" href="{s['slug']}.html">
+  <div class="art"><img src="{img_src(s['image_slug'],600,s.get('image_remote'))}" alt="{esc(s['title'])} — MedRise Gurbani cover art" width="600" height="600" loading="lazy"></div>
+  <div><h3>{esc(s['title'])}</h3><div class="gk gurmukhi">{esc(s['gurmukhi_title'])}</div></div>
+  <p class="theme">{esc(s['intention'])}</p>
+  <div class="meta">{esc(meta)}</div>
+</a>""")
+    return "".join(out)
+
+
+def need_page(n):
+    slug, label, h1, intro, slugs = n
+    first = _BY[slugs[0]]
+    others = "".join(f'<li><a href="need-{o[0]}.html">{esc(o[1])}</a></li>' for o in NEEDS if o[0] != slug)
+    body = f"""
+{crumbs(("Shabads by need", "shabads-by-need.html"), (label, ""))}
+<section class="section" style="border:0">
+  <div class="eyebrow">Shabad for {esc(label.lower())}</div>
+  <h1 style="margin:12px 0 14px">{esc(h1)}</h1>
+  <p class="lede">{esc(intro)}</p>
+  <div class="grid">{_shabad_cards(slugs)}</div>
+</section>
+<section class="section">
+  <div class="info" style="border:0;padding-block:0">
+    <div><h2>Why MedRise Gurbani</h2><p>Every shabad here is published with the complete Gurmukhi, a Roman transliteration you can sing from, and the meaning in plain English, so you know what you are singing. Translations are lightly clarified for readers new to Gurbani; any error in them is ours, not the Guru's.</p></div>
+    <div><h2>Other needs</h2><ul class="plain">{others}</ul></div>
+  </div>
+  <p class="notice">Shabad kirtan is devotional music and reflection. It is not medical, legal or financial advice.</p>
+</section>"""
+    jsonld = {"@context": "https://schema.org", "@graph": [ORG_LD, {"@type": "CollectionPage", "url": f"{BASE}/need-{slug}.html", "name": h1, "isPartOf": {"@id": f"{BASE}/#artist"}}]}
+    og = abs_url(img_src(first["image_slug"], 1200, first.get("image_remote")))
+    return shell(f"{h1} — MedRise Gurbani", intro.split(". ")[0].rstrip(".") + ".", f"need-{slug}.html", body, og, jsonld, keywords=f"shabad for {label.lower()}, gurbani for {label.lower()}, shabad kirtan, {first['title']}")
+
+
+def needs_index():
+    items = "".join(f"""<a class="card" href="need-{n[0]}.html"><div><h3>{esc(n[1])}</h3></div><p class="theme">{esc(n[3][:150])}…</p></a>""" for n in NEEDS)
+    body = f"""
+{crumbs(("Shabads by need", ""))}
+<section class="section" style="border:0">
+  <div class="eyebrow">Find a shabad</div>
+  <h1 style="margin:12px 0 14px">Find a shabad for what you are going through</h1>
+  <p class="lede">Choose the moment you are in. Each page lists the MedRise Gurbani shabads for it, with Gurmukhi, transliteration and meaning.</p>
+  <div class="grid">{items}</div>
+</section>"""
+    jsonld = {"@context": "https://schema.org", "@graph": [ORG_LD, {"@type": "CollectionPage", "url": f"{BASE}/shabads-by-need.html", "name": "Shabads by need"}]}
+    return shell("Find a shabad by need — MedRise Gurbani", "Find a shabad for protection, debt, exams, anger, worry, courage or meditation, with Gurmukhi, transliteration and meaning.", "shabads-by-need.html", body, f"{BASE}/{img_src('inhi-ki-kirpa',1200)}", jsonld)
+
+
+ORG_WINS = [
+    ("Sikhs United", "Adelphi University (New York, USA)",
+     "At Adelphi's 15th annual Brown and Gold Awards ceremony (May 3), Sikhs United won Excellence in Programming and Organization of the Year, and its president, Bishal Bangay, was named President of the Year. The next day it held its first Sikhs Collegiate Conference.",
+     [("Adelphi: awards ceremony results", "https://www.adelphi.edu/news/one-night-dedicated-to-student-and-faculty-excellence/"),
+      ("Adelphi: Sikhs Collegiate Conference", "https://www.adelphi.edu/news/adelphi-group-sponsors-conference-for-sikh-college-students/")]),
+    ("Sikh Student Association", "UCLA (California, USA)",
+     "On Nov. 14, 2023, UCLA's Undergraduate Students Association Council unanimously passed a resolution urging the University of California to acknowledge November as Sikh Heritage Month. The resolution lists the UCLA Sikh Student Association among its supporting organizations.",
+     [("UCLA USAC: resolution (PDF)", "https://usac.ucla.edu/docs/resolution.2023-11-14.Sikh%20Heritage%20Month%20Resolution.pdf"),
+      ("Daily Bruin report", "https://dailybruin.com/2023/12/04/usac-passes-resolution-in-favor-of-naming-november-sikh-heritage-month")]),
+    ("UQ Sikh Society", "University of Queensland (Brisbane, Australia)",
+     "Founded in early 2018 for Sikh students to express themselves on campus, the society won the UQ Union's Religious Club of the Year award.",
+     [("SBS Punjabi report", "https://www.sbs.com.au/language/punjabi/en/podcast-episode/sikh-student-organisation-wins-uqs-religious-club-of-the-year-award/e76rm5az2"),
+      ("UQ Union club page", "https://www.uqu.com.au/club/uq-sikh-society")]),
+    ("Keele Sikh Society", "Keele University (UK)",
+     "The society won Event of the Year 2024 at the Keele Students' Union awards, for its annual celebration of the Sikh faith on campus.",
+     [("Keele University news", "https://www.keele.ac.uk/students/newsandfeedback/news/2024/september/gurjivan-sohal/keele-community.php")]),
+]
+ORG_DIRECTORY = [
+    ("Imperial College Sikh Society", "https://www.union.ic.ac.uk/scc/sikh"),
+    ("University of Southampton Sikh Society", "https://www.susu.org/groups/university-of-southampton-sikh-society-"),
+    ("Royal Holloway Sikh Society", "https://www.su.rhul.ac.uk/societies/a-z/sikh/"),
+    ("Queen Mary (Malta) Sikh Society", "https://qmul.ac.uk/malta/student-life/student-societies/sikh-society"),
+]
+
+
+def orgs_page():
+    wins = "".join(f"""<article class="card" style="cursor:default"><div><h3>{esc(n)}</h3><div class="meta">{esc(u)}</div></div><p class="theme">{esc(a)}</p>
+<p class="meta">Sources: {' · '.join(f'<a href="{esc(h)}" rel="noopener" target="_blank">{esc(l)}</a>' for l, h in src)}</p></article>""" for n, u, a, src in ORG_WINS)
+    directory = "".join(f'<li><a href="{esc(h)}" rel="noopener" target="_blank">{esc(n)}</a></li>' for n, h in ORG_DIRECTORY)
+    body = f"""
+{crumbs(("Sikh student organizations", ""))}
+<section class="section" style="border:0">
+  <div class="eyebrow">Sikh students</div>
+  <h1 style="margin:12px 0 14px">Sikh student organizations and what they have achieved</h1>
+  <p class="lede">Sikh student groups run kirtan, langar, mentoring and awareness events on campuses around the world. Here are recognized achievements, each linked to the university or news source that reported it.</p>
+  <div class="grid">{wins}</div>
+</section>
+<section class="section">
+  <div class="info" style="border:0;padding-block:0">
+    <div><h2>Find a Sikh society</h2><p>Official pages of Sikh societies at universities:</p><ul class="plain">{directory}</ul></div>
+    <div><h2>Why MedRise Gurbani</h2><p>MedRise Gurbani makes shabad kirtan understandable for students, with the Gurmukhi, a transliteration and the meaning in plain English. This page highlights student groups so their work is easier to find.</p></div>
+  </div>
+  <p class="notice">MedRise Gurbani is not affiliated with, and is not endorsed by, any organization listed. Each item reflects what the linked source reports. To suggest a correction or an achievement to add, email <a href="mailto:{esc(PRESS_EMAIL)}">{esc(PRESS_EMAIL)}</a> with a link to the source.</p>
+</section>"""
+    jsonld = {"@context": "https://schema.org", "@graph": [ORG_LD, {"@type": "WebPage", "url": f"{BASE}/sikh-student-organizations.html", "name": "Sikh student organizations and their achievements"}]}
+    return shell("Sikh student organizations and their achievements — MedRise Gurbani", "Sikh student societies and their recognized achievements, each linked to its source, plus official Sikh society pages at universities.", "sikh-student-organizations.html", body, f"{BASE}/{img_src('inhi-ki-kirpa',1200)}", jsonld, keywords="Sikh student organizations, Sikh society university, Sikh student association achievements")
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -926,6 +1061,10 @@ def build():
     (OUT / "about.html").write_text(about(), encoding="utf-8")
     (OUT / "epk.html").write_text(epk(), encoding="utf-8")
     (OUT / "404.html").write_text(not_found(), encoding="utf-8")
+    (OUT / "shabads-by-need.html").write_text(needs_index(), encoding="utf-8")
+    (OUT / "sikh-student-organizations.html").write_text(orgs_page(), encoding="utf-8")
+    for n in NEEDS:
+        (OUT / f"need-{n[0]}.html").write_text(need_page(n), encoding="utf-8")
     variants = []
     for i, s in enumerate(SHABADS):
         (OUT / f"{s['slug']}.html").write_text(shabad_page(i, s), encoding="utf-8")
@@ -933,7 +1072,7 @@ def build():
             (OUT / f"{s['variant']['slug']}.html").write_text(variant_page(s), encoding="utf-8")
             variants.append(s)
 
-    urls = [("", "1.0", "weekly")] + [(f"{s['slug']}.html", "0.9", "monthly") for s in SHABADS] + [(f"{s['variant']['slug']}.html", "0.8", "monthly") for s in variants] + [("about.html", "0.4", "yearly"), ("epk.html", "0.5", "yearly")]
+    urls = [("", "1.0", "weekly")] + [(f"{s['slug']}.html", "0.9", "monthly") for s in SHABADS] + [(f"{s['variant']['slug']}.html", "0.8", "monthly") for s in variants] + [("about.html", "0.4", "yearly"), ("epk.html", "0.5", "yearly"), ("shabads-by-need.html", "0.8", "monthly"), ("sikh-student-organizations.html", "0.6", "monthly")] + [(f"need-{n[0]}.html", "0.8", "monthly") for n in NEEDS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u, p, f in urls:
         loc = f"{BASE}/{u}" if u else BASE + "/"
