@@ -1064,15 +1064,41 @@ CAL_EVENTS = [
     ("2027-11-14", "Guru Nanak Dev Ji Gurpurab", "",
      [("USC Sikh holy days", "https://orsl.usc.edu/life/sikh-holy-days-calendar/"), ("JoCalendars", "https://www.jocalendars.com/sikh-holidays-in-2027/"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027"), ("AllAboutSikhs", "https://www.allaboutsikhs.com/the-sikh-calendar-gurupurabs-and-festival-dates/")]),
 ]
+
+# Dates the calendars we checked disagree on (or only one reports). Shown and exported with a "date varies" label.
+V = "varies"; S1 = "single"
+CAL_VARIES = [
+    ("2027-01-05", "Guru Gobind Singh Ji Gurpurab (original Nanakshahi date)", "The same Gurpurab is observed on January 15 by others (see above).", [("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027")], V),
+    ("2027-03-14", "Nanakshahi New Year (1 Chet)", "Other listings put the Chet Sangrand on March 15.", [("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027")], V),
+    ("2027-03-15", "Chet Sangrand / start of Chet", "Others observe the Nanakshahi New Year on March 14.", [("Gurdwaras.com", "https://gurdwaras.com/calendar")], V),
+    ("2027-06-16", "Guru Arjan Dev Ji Shaheedi Divas", "JoCalendars gives June 18.", [("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027"), ("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp")], V),
+    ("2027-06-18", "Guru Arjan Dev Ji Martyrdom", "Other listings give June 16.", [("JoCalendars", "https://www.jocalendars.com/sikh-holidays-in-2027/")], V),
+    ("2027-01-31", "Guru Har Rai Ji Prakash Purab", "Two other listings give February 26 and March 1.", [("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp")], V),
+    ("2027-02-26", "Guru Har Rai Ji Gurpurab", "Other listings give January 31 and March 1.", [("Gurdwaras.com", "https://gurdwaras.com/calendar/2027")], V),
+    ("2027-03-01", "Guru Har Rai Sahib Ji Prakash Gurpurab (17 Phagun 558)", "Other listings give January 31 and February 26.", [("Dekho-ji (SGPC calendar listing)", "https://www.dekho-ji.com/calendar?t=gurpurab")], V),
+    ("2027-03-31", "Guru Angad Dev Ji Gurpurab", "AstroSage (indicative) gives April 18.", [("Gurdwaras.com", "https://gurdwaras.com/calendar/2027")], V),
+    ("2027-04-18", "Guru Angad Dev Ji Prakash Purab", "Gurdwaras.com gives March 31.", [("AstroSage (marked indicative)", "https://www.astrosage.com/2027/sikh-holidays-2027.asp")], V),
+    ("2027-05-23", "Guru Amar Das Ji Gurpurab", "Two calendars; AstroSage marks it indicative.", [("Gurdwaras.com", "https://gurdwaras.com/calendar/2027"), ("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp")], "two"),
+    ("2027-06-14", "Guru Hargobind Ji Gurpurab", "Reported by one calendar we checked.", [("Gurdwaras.com", "https://gurdwaras.com/calendar/2027")], S1),
+    ("2027-07-23", "Guru Har Krishan Ji Gurpurab", "Reported by one calendar we checked.", [("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027")], S1),
+    ("2027-10-09", "Guru Ram Das Ji Gurpurab", "Reported by one calendar we checked.", [("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027")], S1),
+]
+ALL_CAL = [e + ("agreed",) for e in CAL_EVENTS] + CAL_VARIES
+CAL_LABEL = {"agreed": "", "varies": " (date varies by calendar)", "single": " (one calendar only)", "two": " (two calendars)"}
 CAL_FILE = "sikh-calendar-2027.ics"
+
+
+def hash_(s):
+    import zlib
+    return zlib.crc32(s.encode())
 
 
 def cal_ics():
     L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MedRise Gurbani//Sikh dates 2027//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-         "X-WR-CALNAME:Sikh dates 2027 (MedRise Gurbani)", "X-WR-CALDESC:Dates that at least three independent calendars agree on. Confirm with your gurdwara."]
-    for d, name, note, _ in CAL_EVENTS:
-        s = datetime.date.fromisoformat(d); e = s + datetime.timedelta(days=1)
-        L += ["BEGIN:VEVENT", f"UID:{d}-{name.split()[0].lower()}@med-rise.com", "DTSTAMP:20261128T000000Z", f"DTSTART;VALUE=DATE:{s:%Y%m%d}",
+         "X-WR-CALNAME:Sikh dates 2027 (MedRise Gurbani)", "X-WR-CALDESC:Agreed dates plus labeled disputed dates. Confirm with your gurdwara."]
+    for d, name, note, _, st in sorted(ALL_CAL):
+        name += CAL_LABEL[st]; s = datetime.date.fromisoformat(d); e = s + datetime.timedelta(days=1)
+        L += ["BEGIN:VEVENT", f"UID:{d}-{abs(hash_(name))}@med-rise.com", "DTSTAMP:20261128T000000Z", f"DTSTART;VALUE=DATE:{s:%Y%m%d}",
               f"DTEND;VALUE=DATE:{e:%Y%m%d}", f"SUMMARY:{name}", f"DESCRIPTION:{(note + ' ' if note else '')}Dates vary by calendar; confirm with your gurdwara. {BASE}/sikh-calendar-2027.html", "TRANSP:TRANSPARENT", "END:VEVENT"]
     L.append("END:VCALENDAR")
     return "\r\n".join(L) + "\r\n"
@@ -1080,25 +1106,32 @@ def cal_ics():
 
 def cal_page():
     import urllib.parse as up
-    rows = []
-    for d, name, note, srcs in CAL_EVENTS:
+    def card(d, name, note, srcs, st):
         s = datetime.date.fromisoformat(d); e = s + datetime.timedelta(days=1)
-        g = "https://calendar.google.com/calendar/render?" + up.urlencode({"action": "TEMPLATE", "text": name, "dates": f"{s:%Y%m%d}/{e:%Y%m%d}", "details": f"Dates vary by calendar; confirm with your gurdwara. {BASE}/sikh-calendar-2027.html"})
+        title = name + CAL_LABEL[st]
+        g = "https://calendar.google.com/calendar/render?" + up.urlencode({"action": "TEMPLATE", "text": title, "dates": f"{s:%Y%m%d}/{e:%Y%m%d}", "details": f"Dates vary by calendar; confirm with your gurdwara. {BASE}/sikh-calendar-2027.html"})
         links = " · ".join(f'<a href="{esc(h)}" rel="noopener" target="_blank">{esc(l)}</a>' for l, h in srcs)
-        rows.append(f"""<article class="card" style="cursor:default"><div><h3>{esc(name)}</h3><div class="meta">{s.strftime('%A, %B %-d, %Y')}</div></div>{f'<p class="theme">{esc(note)}</p>' if note else ''}<p class="meta">Sources: {links}</p><p><a class="store" href="{esc(g)}" rel="noopener" target="_blank" style="--brand:#012244"><span>Add to Google Calendar</span></a></p></article>""")
+        badge = '<span class="badge">Date varies</span>' if st == "varies" else ('<span class="badge">One calendar</span>' if st == "single" else ('<span class="badge">Two calendars</span>' if st == "two" else ""))
+        return f"""<article class="card" style="cursor:default"><div>{badge}<h3>{esc(name)}</h3><div class="meta">{s.strftime('%A, %B %-d, %Y')}</div></div>{f'<p class="theme">{esc(note)}</p>' if note else ''}<p class="meta">Sources: {links}</p><p><a class="store" href="{esc(g)}" rel="noopener" target="_blank" style="--brand:#012244"><span>Add to Google Calendar</span></a></p></article>"""
+    rows = [card(*e, "agreed") for e in CAL_EVENTS]
+    disputed = [card(*e) for e in sorted(CAL_VARIES)]
     sub = f"https://calendar.google.com/calendar/r?cid=webcal://{BASE.split('://')[1]}/{CAL_FILE}"
     body = f"""
 {crumbs(("Sikh calendar 2027", ""))}
 <section class="section" style="border:0">
   <div class="eyebrow">Sikh dates 2027</div>
   <h1 style="margin:12px 0 14px">Sikh calendar 2027 for Google Calendar</h1>
-  <p class="lede">Six dates that at least three independent calendars agree on. Add them one at a time, or download the whole set and import it into Google Calendar, Apple Calendar or Outlook.</p>
+  <p class="lede">Six dates that at least three independent calendars agree on, then the dates they disagree on, labeled. Add them one at a time, or download the whole set and import it into Google Calendar, Apple Calendar or Outlook.</p>
   <p><a class="store" href="{CAL_FILE}" download style="--brand:#012244"><span>Download all (.ics)</span></a> <a class="store" href="{esc(sub)}" rel="noopener" target="_blank" style="--brand:#7E5208"><span>Subscribe in Google Calendar</span></a></p>
   <div class="grid">{''.join(rows)}</div>
 </section>
 <section class="section">
+  <div class="section-head"><div><div class="eyebrow">Date varies by calendar</div><h2>Dates the calendars disagree on</h2><p>These are shown so you can see every date in use. Each is labeled, and the label is also in the calendar file. Pick the one your gurdwara follows.</p></div></div>
+  <div class="grid">{''.join(disputed)}</div>
+</section>
+<section class="section">
   <div class="info" style="border:0;padding-block:0">
-    <div><h2>Why dates differ</h2><p>Sikh communities follow more than one calendar, so some dates differ by a few days or more depending on which one is used (Guru Gobind Singh Ji's Gurpurab, for example, is also observed on January 5 by some). Dates not listed here, such as the Nanakshahi New Year and the Gurpurabs of the other Gurus, were left out because the calendars we checked disagree on them.</p></div>
+    <div><h2>Why dates differ</h2><p>Sikh communities follow more than one calendar, so some dates differ by a few days or more depending on which one is used (Guru Gobind Singh Ji's Gurpurab, for example, is also observed on January 5 by some). Where the calendars we checked disagree, every date is listed and labeled.</p></div>
     <div><h2>Why MedRise Gurbani</h2><p>MedRise Gurbani lists only what several calendars agree on, links every source, and pairs each season with shabads you can understand line by line. <a href="shabads-by-need.html">Find a shabad</a>.</p></div>
   </div>
   <p class="notice">This is a convenience list, not an official calendar. Confirm each date with your gurdwara or the SGPC before planning around it. We are not affiliated with the sources listed.</p>
