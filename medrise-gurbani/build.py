@@ -520,7 +520,7 @@ def home():
 </section>
 
 <section class="section">
-  <div class="section-head"><div><div class="eyebrow">Find a shabad</div><h2>By what you are going through</h2><p>Protection, debt, exams, anger, worry, courage, meditation. <a href="shabads-by-need.html">See every need</a> · <a href="sikh-student-organizations.html">Sikh student organizations</a></p></div></div>
+  <div class="section-head"><div><div class="eyebrow">Find a shabad</div><h2>By what you are going through</h2><p>Protection, debt, exams, anger, worry, courage, meditation. <a href="shabads-by-need.html">See every need</a> · <a href="sikh-calendar-2027.html">Sikh calendar 2027</a> · <a href="sikh-student-organizations.html">Sikh student organizations</a></p></div></div>
 </section>
 
 <section class="section">
@@ -1049,6 +1049,64 @@ def orgs_page():
     return shell("Sikh student organizations and their achievements — MedRise Gurbani", "Sikh student societies and their recognized achievements, each linked to its source, plus official Sikh society pages at universities.", "sikh-student-organizations.html", body, f"{BASE}/{img_src('inhi-ki-kirpa',1200)}", jsonld, keywords="Sikh student organizations, Sikh society university, Sikh student association achievements")
 
 
+# ---- Sikh calendar 2027 (added 2026-11-28): dates that at least three independent calendars agree on --------------
+CAL_EVENTS = [
+    ("2027-01-15", "Guru Gobind Singh Ji Gurpurab (Prakash)", "Some Nanakshahi calendars observe it on January 5.",
+     [("SGPC calendar (Golden Temple site)", "https://www.goldentempleamritsar.org/sikh-nanakshahi-calendar/2026-2027/samvat-558/calendar-2026-2027-nanakshahi-558.php"), ("Gurdwaras.com", "https://gurdwaras.com/calendar/2027"), ("USC Sikh holy days", "https://orsl.usc.edu/life/sikh-holy-days-calendar/")]),
+    ("2027-03-23", "Hola Mohalla", "Start date; the gathering runs several days.",
+     [("Gurdwaras.com", "https://gurdwaras.com/calendar"), ("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp"), ("AllAboutSikhs", "https://www.allaboutsikhs.com/the-sikh-calendar-gurupurabs-and-festival-dates/")]),
+    ("2027-04-14", "Vaisakhi (Khalsa Sajna Divas)", "",
+     [("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027"), ("AstroSage", "https://www.astrosage.com/2027/sikh-holidays-2027.asp"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027")]),
+    ("2027-09-01", "First installation of Guru Granth Sahib (Parkash Utsav)", "",
+     [("USC Sikh holy days", "https://orsl.usc.edu/life/sikh-holy-days-calendar/"), ("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027"), ("JoCalendars", "https://www.jocalendars.com/sikh-holidays-in-2027/")]),
+    ("2027-10-29", "Bandi Chhor Divas", "Falls on the same day as Diwali in 2027.",
+     [("USC Sikh holy days", "https://orsl.usc.edu/life/sikh-holy-days-calendar/"), ("Gurdwaras.com", "https://gurdwaras.com/nanakshahi-calendar-2027"), ("JoCalendars", "https://www.jocalendars.com/sikh-holidays-in-2027/"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027")]),
+    ("2027-11-14", "Guru Nanak Dev Ji Gurpurab", "",
+     [("USC Sikh holy days", "https://orsl.usc.edu/life/sikh-holy-days-calendar/"), ("JoCalendars", "https://www.jocalendars.com/sikh-holidays-in-2027/"), ("Alfaazo", "https://www.alfaazo.com/blog/punjabi-festival-calendar-2027"), ("AllAboutSikhs", "https://www.allaboutsikhs.com/the-sikh-calendar-gurupurabs-and-festival-dates/")]),
+]
+CAL_FILE = "sikh-calendar-2027.ics"
+
+
+def cal_ics():
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MedRise Gurbani//Sikh dates 2027//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+         "X-WR-CALNAME:Sikh dates 2027 (MedRise Gurbani)", "X-WR-CALDESC:Dates that at least three independent calendars agree on. Confirm with your gurdwara."]
+    for d, name, note, _ in CAL_EVENTS:
+        s = datetime.date.fromisoformat(d); e = s + datetime.timedelta(days=1)
+        L += ["BEGIN:VEVENT", f"UID:{d}-{name.split()[0].lower()}@med-rise.com", "DTSTAMP:20261128T000000Z", f"DTSTART;VALUE=DATE:{s:%Y%m%d}",
+              f"DTEND;VALUE=DATE:{e:%Y%m%d}", f"SUMMARY:{name}", f"DESCRIPTION:{(note + ' ' if note else '')}Dates vary by calendar; confirm with your gurdwara. {BASE}/sikh-calendar-2027.html", "TRANSP:TRANSPARENT", "END:VEVENT"]
+    L.append("END:VCALENDAR")
+    return "\r\n".join(L) + "\r\n"
+
+
+def cal_page():
+    import urllib.parse as up
+    rows = []
+    for d, name, note, srcs in CAL_EVENTS:
+        s = datetime.date.fromisoformat(d); e = s + datetime.timedelta(days=1)
+        g = "https://calendar.google.com/calendar/render?" + up.urlencode({"action": "TEMPLATE", "text": name, "dates": f"{s:%Y%m%d}/{e:%Y%m%d}", "details": f"Dates vary by calendar; confirm with your gurdwara. {BASE}/sikh-calendar-2027.html"})
+        links = " · ".join(f'<a href="{esc(h)}" rel="noopener" target="_blank">{esc(l)}</a>' for l, h in srcs)
+        rows.append(f"""<article class="card" style="cursor:default"><div><h3>{esc(name)}</h3><div class="meta">{s.strftime('%A, %B %-d, %Y')}</div></div>{f'<p class="theme">{esc(note)}</p>' if note else ''}<p class="meta">Sources: {links}</p><p><a class="store" href="{esc(g)}" rel="noopener" target="_blank" style="--brand:#012244"><span>Add to Google Calendar</span></a></p></article>""")
+    sub = f"https://calendar.google.com/calendar/r?cid=webcal://{BASE.split('://')[1]}/{CAL_FILE}"
+    body = f"""
+{crumbs(("Sikh calendar 2027", ""))}
+<section class="section" style="border:0">
+  <div class="eyebrow">Sikh dates 2027</div>
+  <h1 style="margin:12px 0 14px">Sikh calendar 2027 for Google Calendar</h1>
+  <p class="lede">Six dates that at least three independent calendars agree on. Add them one at a time, or download the whole set and import it into Google Calendar, Apple Calendar or Outlook.</p>
+  <p><a class="store" href="{CAL_FILE}" download style="--brand:#012244"><span>Download all (.ics)</span></a> <a class="store" href="{esc(sub)}" rel="noopener" target="_blank" style="--brand:#7E5208"><span>Subscribe in Google Calendar</span></a></p>
+  <div class="grid">{''.join(rows)}</div>
+</section>
+<section class="section">
+  <div class="info" style="border:0;padding-block:0">
+    <div><h2>Why dates differ</h2><p>Sikh communities follow more than one calendar, so some dates differ by a few days or more depending on which one is used (Guru Gobind Singh Ji's Gurpurab, for example, is also observed on January 5 by some). Dates not listed here, such as the Nanakshahi New Year and the Gurpurabs of the other Gurus, were left out because the calendars we checked disagree on them.</p></div>
+    <div><h2>Why MedRise Gurbani</h2><p>MedRise Gurbani lists only what several calendars agree on, links every source, and pairs each season with shabads you can understand line by line. <a href="shabads-by-need.html">Find a shabad</a>.</p></div>
+  </div>
+  <p class="notice">This is a convenience list, not an official calendar. Confirm each date with your gurdwara or the SGPC before planning around it. We are not affiliated with the sources listed.</p>
+</section>"""
+    jsonld = {"@context": "https://schema.org", "@graph": [ORG_LD, {"@type": "WebPage", "url": f"{BASE}/sikh-calendar-2027.html", "name": "Sikh calendar 2027"}]}
+    return shell("Sikh calendar 2027 — add to Google Calendar — MedRise Gurbani", "Sikh dates for 2027 that several calendars agree on, with sources, an Add to Google Calendar button and a downloadable .ics file.", "sikh-calendar-2027.html", body, f"{BASE}/{img_src('inhi-ki-kirpa',1200)}", jsonld, keywords="Sikh calendar 2027, Gurpurab 2027 dates, Vaisakhi 2027, Bandi Chhor Divas 2027, add Sikh calendar to Google Calendar")
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1061,6 +1119,8 @@ def build():
     (OUT / "about.html").write_text(about(), encoding="utf-8")
     (OUT / "epk.html").write_text(epk(), encoding="utf-8")
     (OUT / "404.html").write_text(not_found(), encoding="utf-8")
+    (OUT / "sikh-calendar-2027.html").write_text(cal_page(), encoding="utf-8")
+    (OUT / CAL_FILE).write_text(cal_ics(), encoding="utf-8", newline="")
     (OUT / "shabads-by-need.html").write_text(needs_index(), encoding="utf-8")
     (OUT / "sikh-student-organizations.html").write_text(orgs_page(), encoding="utf-8")
     for n in NEEDS:
@@ -1072,7 +1132,7 @@ def build():
             (OUT / f"{s['variant']['slug']}.html").write_text(variant_page(s), encoding="utf-8")
             variants.append(s)
 
-    urls = [("", "1.0", "weekly")] + [(f"{s['slug']}.html", "0.9", "monthly") for s in SHABADS] + [(f"{s['variant']['slug']}.html", "0.8", "monthly") for s in variants] + [("about.html", "0.4", "yearly"), ("epk.html", "0.5", "yearly"), ("shabads-by-need.html", "0.8", "monthly"), ("sikh-student-organizations.html", "0.6", "monthly")] + [(f"need-{n[0]}.html", "0.8", "monthly") for n in NEEDS]
+    urls = [("", "1.0", "weekly")] + [(f"{s['slug']}.html", "0.9", "monthly") for s in SHABADS] + [(f"{s['variant']['slug']}.html", "0.8", "monthly") for s in variants] + [("about.html", "0.4", "yearly"), ("epk.html", "0.5", "yearly"), ("shabads-by-need.html", "0.8", "monthly"), ("sikh-calendar-2027.html", "0.7", "monthly"), ("sikh-student-organizations.html", "0.6", "monthly")] + [(f"need-{n[0]}.html", "0.8", "monthly") for n in NEEDS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u, p, f in urls:
         loc = f"{BASE}/{u}" if u else BASE + "/"
