@@ -193,6 +193,14 @@ h3{font-family:var(--sans);font-size:1.18rem;font-weight:650;letter-spacing:-.01
 @media(max-width:820px){.shabad-top{grid-template-columns:1fr}.shabad-top .art{position:static;max-width:520px}}
 
 /* video */
+.bgm{position:fixed;left:14px;bottom:14px;z-index:60;width:212px;border-radius:16px;overflow:hidden;background:#012244;border:1px solid rgba(212,175,55,.55);box-shadow:0 14px 36px rgba(1,34,68,.45);color:#fff}
+.bgm .bgm-frame{position:relative;aspect-ratio:16/9;background:#000}
+.bgm iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.bgm-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;font:600 12px/1.2 system-ui,sans-serif}
+.bgm-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgm-bar button{border:0;border-radius:999px;padding:6px 10px;font:700 11px/1 system-ui,sans-serif;cursor:pointer;background:#d4af37;color:#012244}
+.bgm-bar button.x{background:transparent;color:#fff;padding:6px 4px;font-size:15px}
+@media (max-width:560px){.bgm{width:168px;left:8px;bottom:8px}}
 .video{margin-top:34px}
 .video .frame{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:var(--shadow-lg)}
 .video .frame img,.video .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
@@ -444,6 +452,23 @@ ORG_LD = {
 }
 
 # ----------------------------------------------------------------------------- pages
+BGM_HTML = """<div class="bgm" id="bgm" hidden>
+  <div class="bgm-frame"><iframe id="bgm-yt" title="Aukhi Ghari Na Dekhan Dei — MedRise Gurbani" allow="autoplay; encrypted-media" loading="lazy" src="https://www.youtube-nocookie.com/embed/tJR-nK06O-E?autoplay=1&mute=1&loop=1&playlist=tJR-nK06O-E&controls=0&playsinline=1&enablejsapi=1&rel=0"></iframe></div>
+  <div class="bgm-bar"><span>Aukhi Ghari Na Dekhan Dei</span><button type="button" id="bgm-snd">Sound on</button><button type="button" class="x" id="bgm-x" aria-label="Close player">&times;</button></div>
+</div>
+<script>(function(){var b=document.getElementById('bgm'),f=document.getElementById('bgm-yt'),s=document.getElementById('bgm-snd'),x=document.getElementById('bgm-x');if(!b||!f)return;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){b.remove();return}
+b.hidden=false;var on=false,armed=true;
+function cmd(fn){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*')}catch(e){}}
+function sound(v){on=v;cmd(v?'unMute':'mute');if(v)cmd('playVideo');s.textContent=v?'Mute':'Sound on'}
+s.addEventListener('click',function(e){e.stopPropagation();armed=false;sound(!on)});
+x.addEventListener('click',function(e){e.stopPropagation();armed=false;cmd('stopVideo');b.remove()});
+function first(e){if(!armed||b.contains(e.target))return;armed=false;sound(true)}
+['pointerdown','keydown','touchend'].forEach(function(n){document.addEventListener(n,first,{once:true,passive:true})});
+document.addEventListener('visibilitychange',function(){cmd(document.hidden?'pauseVideo':'playVideo')});
+})();</script>
+"""
+
 def home():
     latest = [s for s in SHABADS if s.get("release_date")]
     latest.sort(key=lambda s: s["release_date"], reverse=True)
@@ -494,7 +519,7 @@ def home():
     <p class="lib-more"><a href="about.html">About MedRise Gurbani</a> · <a href="epk.html">Press kit</a> · <a href="{HUB_SLUG}.html">Every shabad on every app</a></p></div>
   </div>
 </section>
-"""
+{BGM_HTML}"""
     jsonld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{BASE}/#website", "url": BASE + "/", "name": "MedRise Gurbani",
          "description": SITE["description"], "inLanguage": ["en", "pa"], "publisher": {"@id": f"{BASE}/#artist"}},
