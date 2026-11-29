@@ -424,8 +424,7 @@ def shell(title, desc, canonical_path, body, og_image, jsonld, extra_head="", og
 <link rel="apple-touch-icon" href="https://med-rise.com/images/icons/apple-touch-icon.png">
 <link rel="preload" href="https://med-rise.com/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://med-rise.com/assets/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gurmukhi:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css?v={CSS_V}">
 <link rel="stylesheet" href="style.css?v={CSS_V}">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 {extra_head}
@@ -1153,6 +1152,7 @@ def build():
         shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copytree(ROOT / "images", OUT / "images")
+    shutil.copytree(ROOT / "fonts", OUT / "fonts")  # self-hosted Noto fonts (no Google Fonts requests)
     (OUT / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
     (OUT / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
