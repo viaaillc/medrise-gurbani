@@ -643,7 +643,15 @@ def shabad_page(i, s):
 </section>
 """
     has_meaning = bool(s.get("meaning"))
-    title = f"{s['title']} — Lyrics, Meaning & Translation | MedRise Gurbani" if has_meaning else f"{s['title']} — Gurmukhi, Transliteration & Meaning | MedRise Gurbani"
+    # Search titles lead with "<shabad> Lyrics" and name the languages people type ("lyrics in punjabi", "in hindi",
+    # "with meaning"); kept to about 65 characters so Google shows them whole (Search Console review, 2026-11-29).
+    has_hindi = any(v.get("h") for v in s["verses"])
+    _t = s["title"]
+    if has_hindi:
+        _opts = [f"{_t} Lyrics with Meaning in Punjabi, Hindi & English", f"{_t} Lyrics & Meaning: Punjabi, Hindi, English", f"{_t} Lyrics with Meaning"]
+    else:
+        _opts = [f"{_t} Lyrics with Meaning in Punjabi & English", f"{_t} Lyrics in Gurmukhi with English Meaning", f"{_t} Lyrics with Meaning"]
+    title = next((t for t in _opts if len(t) <= 65), min(_opts, key=len))
     ang_txt = f", Ang {src['ang']}" if src.get("ang") else ""
     stores_txt = ", ".join([k for k in PLATFORM_ORDER if k in s["links"] and k != "All platforms"][:4]) or "YouTube"
     hindi_txt = ", Hindi" if any(v.get("h") for v in s["verses"]) else ""
